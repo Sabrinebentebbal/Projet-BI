@@ -1,0 +1,25 @@
+CustomerID,NotShippedCount,Company
+A_1,2,Company A
+A_10,1,Company J
+A_11,2,Company K
+A_3,1,Company C
+A_4,1,Company D
+A_7,2,Company G
+S_11,1,Cactus Comidas para llevar
+S_19,2,Ernst Handel
+S_31,2,Great Lakes Food Market
+S_40,1,La maison d'Asie
+S_43,1,Lehmanns Marktstand
+S_45,2,LILA-Supermercado
+S_46,1,LINO-Delicateses
+S_5,1,Blauer See Delikatessen
+S_57,1,Pericles Comidas clásicas
+S_61,1,Queen Cozinha
+S_63,1,Rancho grande
+S_64,1,Rattlesnake Canyon Grocery
+S_65,1,Reggiani Caseifici
+S_66,1,Ricardo Adocicados
+S_67,1,Richter Supermarkt
+S_72,1,Simons bistro
+S_8,1,Bon app'
+S_9,1,Bottom-Dollar Markets

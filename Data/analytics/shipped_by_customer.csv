@@ -1,0 +1,102 @@
+CustomerID,ShippedCount,Company
+A_10,3,Company J
+A_12,2,Company L
+A_25,2,Company Y
+A_26,2,Company Z
+A_27,2,Company AA
+A_28,4,Company BB
+A_29,4,Company CC
+A_3,2,Company C
+A_4,4,Company D
+A_6,6,Company F
+A_8,6,Company H
+A_9,2,Company I
+S_0,6,Alfreds Futterkiste
+S_1,4,Ana Trujillo Emparedados y helados
+S_10,10,B's Beverages
+S_11,5,Cactus Comidas para llevar
+S_12,1,Centro comercial Moctezuma
+S_13,8,Chop-suey Chinese
+S_14,5,Comércio Mineiro
+S_15,3,Consolidated Holdings
+S_16,6,Drachenblut Delikatessen
+S_17,4,Du monde entier
+S_18,8,Eastern Connection
+S_19,28,Ernst Handel
+S_2,7,Antonio Moreno Taquería
+S_20,7,Familia Arquibaldo
+S_22,5,Folies gourmandes
+S_23,19,Folk och fä HB
+S_24,15,Frankenversand
+S_25,3,France restauration
+S_26,6,Franchi S.p.A.
+S_27,8,Furia Bacalhau e Frutos do Mar
+S_28,5,Galería del gastrónomo
+S_29,10,Godos Cocina Típica
+S_3,13,Around the Horn
+S_30,9,Gourmet Lanchonetes
+S_31,9,Great Lakes Food Market
+S_32,2,GROSELLA-Restaurante
+S_33,14,Hanari Carnes
+S_34,18,HILARION-Abastos
+S_35,5,Hungry Coyote Import Store
+S_36,19,Hungry Owl All-Night Grocers
+S_37,10,Island Trading
+S_38,14,Königlich Essen
+S_39,4,La corne d'abondance
+S_4,18,Berglunds snabbköp
+S_40,13,La maison d'Asie
+S_41,3,Laughing Bacchus Wine Cellars
+S_42,2,Lazy K Kountry Store
+S_43,14,Lehmanns Marktstand
+S_44,4,Let's Stop N Shop
+S_45,12,LILA-Supermercado
+S_46,11,LINO-Delicateses
+S_47,8,Lonesome Pine Restaurant
+S_48,10,Magazzini Alimentari Riuniti
+S_49,7,Maison Dewey
+S_5,6,Blauer See Delikatessen
+S_50,13,Mère Paillarde
+S_51,5,Morgenstern Gesundkost
+S_52,3,North/South
+S_53,5,Océano Atlántico Ltda.
+S_54,10,Old World Delicatessen
+S_55,10,Ottilies Käseladen
+S_57,5,Pericles Comidas clásicas
+S_58,10,Piccolo und mehr
+S_59,5,Princesa Isabel Vinhos
+S_6,11,Blondesddsl père et fils
+S_60,9,Que Delícia
+S_61,12,Queen Cozinha
+S_62,28,QUICK-Stop
+S_63,4,Rancho grande
+S_64,17,Rattlesnake Canyon Grocery
+S_65,11,Reggiani Caseifici
+S_66,10,Ricardo Adocicados
+S_67,9,Richter Supermarkt
+S_68,5,Romero y tomillo
+S_69,6,Santé Gourmet
+S_7,3,Bólido Comidas preparadas
+S_70,31,Save-a-lot Markets
+S_71,9,Seven Seas Imports
+S_72,6,Simons bistro
+S_73,4,Spécialités du monde
+S_74,9,Split Rail Beer & Ale
+S_75,12,Suprêmes délices
+S_76,4,The Big Cheese
+S_77,3,The Cracker Box
+S_78,6,Toms Spezialitäten
+S_79,10,Tortuga Restaurante
+S_8,16,Bon app'
+S_80,6,Tradição Hipermercados
+S_81,3,Trail's Head Gourmet Provisioners
+S_82,11,Vaffeljernet
+S_83,10,Victuailles en stock
+S_84,5,Vins et alcools Chevalier
+S_85,10,Die Wandernde Kuh
+S_86,15,Wartian Herkku
+S_87,9,Wellington Importadora
+S_88,14,White Clover Markets
+S_89,7,Wilman Kala
+S_9,13,Bottom-Dollar Markets
+S_90,7,Wolski  Zajazd
