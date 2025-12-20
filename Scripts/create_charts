@@ -1,0 +1,323 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import os
+import numpy as np
+
+# Set style for Stam's charts - Clean with white background
+sns.set_style("whitegrid")
+sns.set_context("notebook", font_scale=1.1)
+plt.rcParams['figure.figsize'] = (12, 6)
+plt.rcParams['font.family'] = 'sans-serif'
+
+# Vibrant color palette for Stam
+COLOR_PALETTE = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E2']
+TEXT_COLOR = '#2C3E50'
+
+# Define paths
+analytics_path = r"C:\Users\HP\OneDrive\Bureau\Projet BI\Data\analytics"
+figures_path = r"C:\Users\HP\OneDrive\Bureau\Projet BI\figures"
+
+# Create figures folder if it doesn't exist
+os.makedirs(figures_path, exist_ok=True)
+
+# 1. Shipped Summary - Donut Chart
+print("Creating shipped_summary chart...")
+df = pd.read_csv(os.path.join(analytics_path, "shipped_summary.csv"))
+fig, ax = plt.subplots(figsize=(10, 8))
+colors = ['#2ecc71', '#e74c3c']
+explode = (0.05, 0.1)
+
+wedges, texts, autotexts = ax.pie(df['Count'], labels=df['ShippedStatus'], autopct='%1.1f%%', 
+        startangle=45, colors=colors, explode=explode,
+        textprops={'fontsize': 14, 'weight': 'bold', 'color': TEXT_COLOR},
+        wedgeprops=dict(edgecolor='white', linewidth=3, antialiased=True),
+        pctdistance=0.80)
+
+# Draw center circle for donut effect
+centre_circle = plt.Circle((0, 0), 0.60, fc='white', linewidth=2, edgecolor=TEXT_COLOR)
+fig.gca().add_artist(centre_circle)
+
+for autotext in autotexts:
+    autotext.set_color(TEXT_COLOR)
+    autotext.set_fontsize(16)
+    autotext.set_weight('bold')
+
+plt.title('Order Shipping Status', fontsize=18, fontweight='bold', 
+          color=TEXT_COLOR, pad=20)
+plt.tight_layout()
+plt.savefig(os.path.join(figures_path, 'shipped_summary.png'), dpi=300, bbox_inches='tight')
+plt.close()
+
+# 2. Most Shipped Per Month - Stepped Area Chart
+print("Creating most_shipped_per_month chart...")
+df = pd.read_csv(os.path.join(analytics_path, "most_shipped_per_month.csv"))
+fig, ax = plt.subplots(figsize=(14, 7))
+months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+df['MonthName'] = df['Month'].apply(lambda x: months[int(x)-1] if pd.notna(x) else 'Unknown')
+
+ax.fill_between(df['MonthName'], df['ShippedCount'], color='#45B7D1', alpha=0.4, step='mid')
+ax.plot(df['MonthName'], df['ShippedCount'], color='#FF6B6B', linewidth=3.5, 
+        marker='s', markersize=10, markerfacecolor='#4ECDC4', 
+        markeredgecolor='white', markeredgewidth=2.5)
+
+ax.set_xlabel('Month', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+ax.set_ylabel('Number of Shipments', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+ax.set_title('Monthly Shipment Trends', fontsize=18, fontweight='bold', color=TEXT_COLOR, pad=15)
+plt.xticks(rotation=45)
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+ax.grid(True, alpha=0.3, linestyle='--')
+
+for i, (month, val) in enumerate(zip(df['MonthName'], df['ShippedCount'])):
+    ax.text(i, val + max(df['ShippedCount'])*0.02, f'{int(val)}', ha='center', 
+            va='bottom', fontsize=10, fontweight='bold', color=TEXT_COLOR)
+
+plt.tight_layout()
+plt.savefig(os.path.join(figures_path, 'most_shipped_per_month.png'), dpi=300, bbox_inches='tight')
+plt.close()
+
+# 3. Most Shipped Per Year - Rounded Corner Bars
+print("Creating most_shipped_per_year chart...")
+df = pd.read_csv(os.path.join(analytics_path, "most_shipped_per_year.csv"))
+fig, ax = plt.subplots(figsize=(11, 7))
+
+colors_gradient = ['#FF6B6B', '#4ECDC4', '#F7DC6F', '#98D8C8']
+bars = ax.bar(df['Year'].astype(str), df['ShippedCount'], 
+              color=colors_gradient[:len(df)], edgecolor=TEXT_COLOR, linewidth=2, width=0.5)
+
+ax.set_xlabel('Year', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+ax.set_ylabel('Number of Shipments', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+ax.set_title('Yearly Shipment Growth', fontsize=18, fontweight='bold', color=TEXT_COLOR, pad=15)
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+ax.grid(axis='y', alpha=0.3, linestyle='--')
+
+for bar in bars:
+    height = bar.get_height()
+    ax.text(bar.get_x() + bar.get_width()/2., height,
+             f'{int(height)}', ha='center', va='bottom', fontsize=14, 
+             fontweight='bold', color=TEXT_COLOR)
+
+plt.tight_layout()
+plt.savefig(os.path.join(figures_path, 'most_shipped_per_year.png'), dpi=300, bbox_inches='tight')
+plt.close()
+
+# 4. Shipped by Country - Gradient Horizontal Bars (Top 15)
+print("Creating shipped_by_country chart...")
+df = pd.read_csv(os.path.join(analytics_path, "shipped_by_country.csv"))
+df_sorted = df.sort_values('ShippedCount', ascending=True).tail(15)
+fig, ax = plt.subplots(figsize=(12, 9))
+
+colors_grad = plt.cm.ocean_r(np.linspace(0.2, 0.8, len(df_sorted)))
+bars = ax.barh(df_sorted['Country'], df_sorted['ShippedCount'], 
+               color=colors_grad, edgecolor='white', linewidth=2)
+
+ax.set_xlabel('Number of Shipments', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+ax.set_ylabel('Country', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+ax.set_title('Top 15 Shipping Destinations', fontsize=18, fontweight='bold', color=TEXT_COLOR, pad=15)
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+ax.grid(axis='x', alpha=0.3, linestyle='--')
+
+for bar in bars:
+    width = bar.get_width()
+    ax.text(width + max(df_sorted['ShippedCount'])*0.01, bar.get_y() + bar.get_height()/2.,
+             f'{int(width)}', ha='left', va='center', fontsize=10, fontweight='bold', color=TEXT_COLOR)
+
+plt.tight_layout()
+plt.savefig(os.path.join(figures_path, 'shipped_by_country.png'), dpi=300, bbox_inches='tight')
+plt.close()
+
+# 5. Shipped by Company - Rainbow Vertical Bars (Top 20)
+print("Creating shipped_by_company chart...")
+df = pd.read_csv(os.path.join(analytics_path, "shipped_by_company.csv"))
+df_sorted = df.sort_values('ShippedCount', ascending=False).head(20)
+fig, ax = plt.subplots(figsize=(15, 7))
+
+colors_rainbow = plt.cm.rainbow(np.linspace(0, 1, len(df_sorted)))
+bars = ax.bar(range(len(df_sorted)), df_sorted['ShippedCount'], 
+              color=colors_rainbow, edgecolor='white', linewidth=2.5)
+
+ax.set_xlabel('Company', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+ax.set_ylabel('Number of Shipments', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+ax.set_title('Top 20 Shipping Companies', fontsize=18, fontweight='bold', color=TEXT_COLOR, pad=15)
+ax.set_xticks(range(len(df_sorted)))
+ax.set_xticklabels(df_sorted['Company'], rotation=90, fontsize=9)
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+ax.grid(axis='y', alpha=0.3, linestyle='--')
+
+for bar in bars:
+    height = bar.get_height()
+    ax.text(bar.get_x() + bar.get_width()/2., height,
+             f'{int(height)}', ha='center', va='bottom', fontsize=8, fontweight='bold', color=TEXT_COLOR)
+
+plt.tight_layout()
+plt.savefig(os.path.join(figures_path, 'shipped_by_company.png'), dpi=300, bbox_inches='tight')
+plt.close()
+
+# 6. Shipped by Customer - Bubble-style Horizontal (Top 20)
+print("Creating shipped_by_customer chart...")
+df = pd.read_csv(os.path.join(analytics_path, "shipped_by_customer.csv"))
+df_sorted = df.sort_values('ShippedCount', ascending=True).tail(20)
+fig, ax = plt.subplots(figsize=(12, 10))
+
+colors_warm = plt.cm.Wistia(np.linspace(0.2, 0.9, len(df_sorted)))
+bars = ax.barh(df_sorted['Company'], df_sorted['ShippedCount'], 
+               color=colors_warm, edgecolor='gray', linewidth=1.5)
+
+ax.set_xlabel('Number of Shipments', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+ax.set_ylabel('Customer', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+ax.set_title('Top 20 Customers', fontsize=18, fontweight='bold', color=TEXT_COLOR, pad=15)
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+ax.grid(axis='x', alpha=0.3, linestyle='--')
+
+for bar in bars:
+    width = bar.get_width()
+    ax.text(width + max(df_sorted['ShippedCount'])*0.01, bar.get_y() + bar.get_height()/2.,
+             f'{int(width)}', ha='left', va='center', fontsize=9, fontweight='bold', color=TEXT_COLOR)
+
+plt.tight_layout()
+plt.savefig(os.path.join(figures_path, 'shipped_by_customer.png'), dpi=300, bbox_inches='tight')
+plt.close()
+
+# 7. Shipped by Employee - Colorful Horizontal Bars
+print("Creating shipped_by_employee chart...")
+df = pd.read_csv(os.path.join(analytics_path, "shipped_by_employee.csv"))
+df_sorted = df.sort_values('ShippedCount', ascending=True)
+fig, ax = plt.subplots(figsize=(11, 9))
+
+colors_emp = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E2', '#FFB6C1']
+bars = ax.barh(df_sorted['FullName'], df_sorted['ShippedCount'], 
+               color=colors_emp[:len(df_sorted)], edgecolor='white', linewidth=2)
+
+ax.set_xlabel('Number of Shipments', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+ax.set_ylabel('Employee', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+ax.set_title('Employee Performance', fontsize=18, fontweight='bold', color=TEXT_COLOR, pad=15)
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+ax.grid(axis='x', alpha=0.3, linestyle='--')
+
+for bar in bars:
+    width = bar.get_width()
+    ax.text(width + max(df_sorted['ShippedCount'])*0.01, bar.get_y() + bar.get_height()/2.,
+             f'{int(width)}', ha='left', va='center', fontsize=10, fontweight='bold', color=TEXT_COLOR)
+
+plt.tight_layout()
+plt.savefig(os.path.join(figures_path, 'shipped_by_employee.png'), dpi=300, bbox_inches='tight')
+plt.close()
+
+# 8. Not Shipped by Country - Red Gradient (if data exists)
+print("Creating not_shipped_by_country chart...")
+df = pd.read_csv(os.path.join(analytics_path, "not_shipped_by_country.csv"))
+if len(df) > 0:
+    df_sorted = df.sort_values('NotShippedCount', ascending=False).head(10)
+    fig, ax = plt.subplots(figsize=(12, 7))
+    
+    colors_red = plt.cm.Reds(np.linspace(0.5, 0.9, len(df_sorted)))
+    bars = ax.bar(df_sorted['Country'], df_sorted['NotShippedCount'], 
+                  color=colors_red, edgecolor='darkred', linewidth=2)
+    
+    ax.set_xlabel('Country', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+    ax.set_ylabel('Unshipped Orders', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+    ax.set_title('Pending Shipments by Country', fontsize=18, fontweight='bold', color='#c0392b', pad=15)
+    plt.xticks(rotation=45, ha='right', fontsize=10)
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+    ax.grid(axis='y', alpha=0.3, linestyle='--')
+    
+    for bar in bars:
+        height = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width()/2., height,
+                 f'{int(height)}', ha='center', va='bottom', fontsize=10, fontweight='bold', color=TEXT_COLOR)
+    
+    plt.tight_layout()
+    plt.savefig(os.path.join(figures_path, 'not_shipped_by_country.png'), dpi=300, bbox_inches='tight')
+    plt.close()
+
+# 9. Not Shipped by Company - Orange Bars (Top 15)
+print("Creating not_shipped_by_company chart...")
+df = pd.read_csv(os.path.join(analytics_path, "not_shipped_by_company.csv"))
+if len(df) > 0:
+    df_sorted = df.sort_values('NotShippedCount', ascending=True).tail(15)
+    fig, ax = plt.subplots(figsize=(12, 8))
+    
+    colors_orange = plt.cm.Oranges(np.linspace(0.5, 0.9, len(df_sorted)))
+    bars = ax.barh(df_sorted['Company'], df_sorted['NotShippedCount'], 
+                   color=colors_orange, edgecolor='darkorange', linewidth=1.5)
+    
+    ax.set_xlabel('Unshipped Orders', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+    ax.set_ylabel('Company', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+    ax.set_title('Companies with Pending Orders', fontsize=18, fontweight='bold', color='#d35400', pad=15)
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+    ax.grid(axis='x', alpha=0.3, linestyle='--')
+    
+    for bar in bars:
+        width = bar.get_width()
+        ax.text(width + max(df_sorted['NotShippedCount'])*0.01, bar.get_y() + bar.get_height()/2.,
+                 f'{int(width)}', ha='left', va='center', fontsize=9, fontweight='bold', color=TEXT_COLOR)
+    
+    plt.tight_layout()
+    plt.savefig(os.path.join(figures_path, 'not_shipped_by_company.png'), dpi=300, bbox_inches='tight')
+    plt.close()
+
+# 10. Not Shipped by Customer - Coral Bars (Top 15)
+print("Creating not_shipped_by_customer chart...")
+df = pd.read_csv(os.path.join(analytics_path, "not_shipped_by_customer.csv"))
+if len(df) > 0:
+    df_sorted = df.sort_values('NotShippedCount', ascending=True).tail(15)
+    fig, ax = plt.subplots(figsize=(12, 8))
+    
+    bars = ax.barh(df_sorted['Company'], df_sorted['NotShippedCount'], 
+                   color='#ff7675', edgecolor='#d63031', linewidth=2)
+    
+    ax.set_xlabel('Unshipped Orders', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+    ax.set_ylabel('Customer', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+    ax.set_title('Customers with Pending Orders', fontsize=18, fontweight='bold', color='#e74c3c', pad=15)
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+    ax.grid(axis='x', alpha=0.3, linestyle='--')
+    
+    for bar in bars:
+        width = bar.get_width()
+        ax.text(width + max(df_sorted['NotShippedCount'])*0.01, bar.get_y() + bar.get_height()/2.,
+                 f'{int(width)}', ha='left', va='center', fontsize=9, fontweight='bold', color=TEXT_COLOR)
+    
+    plt.tight_layout()
+    plt.savefig(os.path.join(figures_path, 'not_shipped_by_customer.png'), dpi=300, bbox_inches='tight')
+    plt.close()
+
+# 11. Not Shipped by Employee - Peach Bars
+print("Creating not_shipped_by_employee chart...")
+df = pd.read_csv(os.path.join(analytics_path, "not_shipped_by_employee.csv"))
+if len(df) > 0:
+    df_sorted = df.sort_values('NotShippedCount', ascending=False)
+    fig, ax = plt.subplots(figsize=(13, 7))
+    
+    bars = ax.bar(range(len(df_sorted)), df_sorted['NotShippedCount'], 
+                  color='#fab1a0', edgecolor='#e17055', linewidth=2)
+    
+    ax.set_xlabel('Employee', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+    ax.set_ylabel('Unshipped Orders', fontsize=13, fontweight='bold', color=TEXT_COLOR)
+    ax.set_title('Employee Pending Orders', fontsize=18, fontweight='bold', color='#e67e22', pad=15)
+    ax.set_xticks(range(len(df_sorted)))
+    ax.set_xticklabels(df_sorted['FullName'], rotation=45, ha='right', fontsize=10)
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+    ax.grid(axis='y', alpha=0.3, linestyle='--')
+    
+    for bar in bars:
+        height = bar.get_height()
+        ax.text(bar.get_x() + bar.get_width()/2., height,
+                 f'{int(height)}', ha='center', va='bottom', fontsize=10, fontweight='bold', color=TEXT_COLOR)
+    
+    plt.tight_layout()
+    plt.savefig(os.path.join(figures_path, 'not_shipped_by_employee.png'), dpi=300, bbox_inches='tight')
+    plt.close()
+
+print(f"\n✅ All charts for Stam have been created and saved to: {figures_path}")
+print(f"📊 Total charts created: 11")
+print(f"🎨 Vibrant colors with white background!")
